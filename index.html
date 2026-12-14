@@ -537,11 +537,16 @@
   }
 
   @media (max-width: 720px) {
-    .top-header { flex-direction: column; align-items: stretch; gap: 8px; }
+    .top-header { top: 10px; left: 10px; right: 10px; flex-direction: column; align-items: stretch; gap: 6px; }
     .top-left { width: 100%; max-width: 100%; }
+    .brand-card { padding: 8px 11px; }
+    .telemetry-grid { gap: 4px 8px; margin-top: 6px; padding-top: 6px; }
+    .clock-strip { margin-top: 6px; padding-top: 6px; }
     .top-right { align-items: flex-end; }
+    .action-bar { gap: 4px; }
+    .icon-btn { padding: 5px 8px; font-size: 11px; }
     .control-panel { width: 100%; max-width: 100%; max-height: 44vh; }
-    .raylab-card { bottom: 68px; width: calc(100vw - 28px); }
+    .raylab-card { bottom: 68px; width: calc(100vw - 24px); }
     .brand-sub { display: none; }
   }
 </style>
@@ -1710,7 +1715,10 @@ void main() {
       up[1] * cr - right[1] * sr,
       up[2] * cr - right[2] * sr,
     ];
-    return { pos, fwd, right: r2, up: u2, tanHalfFov: Math.tan((state.fov * Math.PI) / 360) };
+    // On vertical portrait phones (e.g. WeChat mobile), widen vertical FOV gracefully so the full accretion disk fits horizontally!
+    const aspect = canvasW / Math.max(canvasH, 1);
+    const portraitBoost = aspect < 0.85 ? Math.min(1.65, 0.85 / Math.max(aspect, 0.42)) : 1.0;
+    return { pos, fwd, right: r2, up: u2, tanHalfFov: Math.tan((state.fov * Math.PI) / 360) * portraitBoost };
   }
 
   function hexToRgb01(hex) {
